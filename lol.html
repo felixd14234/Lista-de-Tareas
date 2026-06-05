@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mi Aula Dashboard</title>
+
+<style>
+body{
+    background:#0f172a;
+    color:white;
+    font-family:Arial;
+    margin:0;
+}
+
+.header{
+    background:#1e293b;
+    padding:20px;
+    text-align:center;
+}
+
+.container{
+    padding:20px;
+}
+
+.cards{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+.card{
+    flex:1;
+    min-width:200px;
+    padding:20px;
+    border-radius:10px;
+    background:#1e293b;
+}
+
+input{
+    padding:10px;
+    width:300px;
+}
+
+button{
+    padding:10px;
+    cursor:pointer;
+}
+
+.task{
+    background:#1e293b;
+    margin-top:10px;
+    padding:10px;
+    border-radius:8px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.progress{
+    background:#334155;
+    height:25px;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.bar{
+    background:#22c55e;
+    height:100%;
+    width:0%;
+    transition:.3s;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>📚 Mi Aula Virtual</h1>
+</div>
+
+<div class="container">
+
+<div class="cards">
+    <div class="card">
+        <h2 id="total">0</h2>
+        <p>Tareas Totales</p>
+    </div>
+
+    <div class="card">
+        <h2 id="completadas">0</h2>
+        <p>Completadas</p>
+    </div>
+
+    <div class="card">
+        <h2 id="pendientes">0</h2>
+        <p>Pendientes</p>
+    </div>
+
+    <div class="card">
+        <h2 id="porcentaje">0%</h2>
+        <p>Progreso</p>
+    </div>
+</div>
+
+<br>
+
+<div class="progress">
+    <div class="bar" id="bar"></div>
+</div>
+
+<br>
+
+<input id="taskInput" placeholder="Nueva tarea">
+<button onclick="agregarTarea()">Agregar</button>
+
+<h2>Mis Tareas</h2>
+<div id="lista"></div>
+
+</div>
+
+<script>
+
+let tareas = JSON.parse(localStorage.getItem("tareas")) || [];
+let completadas = JSON.parse(localStorage.getItem("completadas")) || 0;
+
+function guardar(){
+    localStorage.setItem("tareas",JSON.stringify(tareas));
+    localStorage.setItem("completadas",completadas);
+}
+
+function actualizar(){
+    let lista = document.getElementById("lista");
+    lista.innerHTML="";
+
+    tareas.forEach((tarea,index)=>{
+        let div = document.createElement("div");
+        div.className="task";
+
+        div.innerHTML=`
+            ${tarea}
+            <button onclick="completar(${index})">✔ Completar</button>
+        `;
+
+        lista.appendChild(div);
+    });
+
+    let total = tareas.length + completadas;
+    let porcentaje = total == 0 ? 0 :
+    Math.round((completadas/total)*100);
+
+    document.getElementById("total").innerText = total;
+    document.getElementById("completadas").innerText = completadas;
+    document.getElementById("pendientes").innerText = tareas.length;
+    document.getElementById("porcentaje").innerText = porcentaje+"%";
+
+    document.getElementById("bar").style.width = porcentaje+"%";
+
+    guardar();
+}
+
+function agregarTarea(){
+    let texto = document.getElementById("taskInput").value;
+
+    if(texto.trim()=="") return;
+
+    tareas.push(texto);
+    document.getElementById("taskInput").value="";
+
+    actualizar();
+}
+
+function completar(i){
+    tareas.splice(i,1);
+    completadas++;
+    actualizar();
+}
+
+actualizar();
+
+</script>
+
+</body>
+</html>
